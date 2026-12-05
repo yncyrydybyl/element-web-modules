@@ -84,6 +84,27 @@ All options are optional. Without any configuration the module works with the de
 
 **Combo syntax:** modifiers and a key joined by `+`. Modifiers are `Mod` (Ctrl on Windows/Linux, ⌘ on macOS), `Ctrl`, `Meta`/`Cmd`, `Alt`/`Option` and `Shift`. The key is a character or a [`KeyboardEvent.key`](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values) name such as `ArrowUp`, `PageDown`, `Escape` or `F6`. `Up`, `Down`, `Esc`, `Space` and `Plus` also work. Invalid combos make the module fail at startup, with the error in the browser console.
 
+## Shortcuts of other modules
+
+Other modules can list their own shortcuts in the overlay at runtime, without anything in `config.json`. They push them to `window.deDatanautenShortcuts`, which works whichever module loads first:
+
+```ts
+const reg = ((window as { deDatanautenShortcuts?: unknown }).deDatanautenShortcuts ??= []) as {
+    push(...entries: unknown[]): number;
+    unregister?(module: string, id?: string): void;
+};
+reg.push({
+    module: "workspaces",                  // lowercase, [a-z0-9._-]
+    id: "space-home",                      // unique within the module
+    label: { en: "Open the space home", de: "Space-Übersicht öffnen" },
+    keys: "Alt+Shift+H",                   // the same syntax as extra_shortcuts
+    category: "navigation",                // optional; otherwise "More"
+});
+reg.unregister?.("workspaces", "space-home"); // e.g. when the feature is turned off
+```
+
+Until this module loads it is a plain array. When it loads, it takes what is queued and puts a frozen registry with the same `push`, plus `unregister(module, id?)` and `list()`, in its place. A `de-datanauten-shortcuts-changed` event on `window` announces changes. The registry is for listing only: an entry can't run code or take over a key, and custom shortcuts don't apply to it. Entries are copied and checked: a bad shape, labels over 120 characters, an invalid combo, a second registration of the same module/id, and combos of Element's own global shortcuts (not the composer's, which only act while typing) are refused with a console warning.
+
 ## Limitations
 
 - **Defaults can't be removed or replaced, only extended.** Element Web has no API for rebinding keys, so a custom shortcut is an alias that replays the default key press (see [docs/architecture.md](docs/architecture.md)). Only actions that work the same everywhere can be customised. Context-dependent keys (arrows, Enter, Esc, Page Up/Down, Tab, Ctrl+1–9) can't.

@@ -6,8 +6,9 @@ import { buildCatalog, CATEGORIES, SHOW_OVERLAY_ID, type Shortcut } from "./cata
 import { CONFIG_KEY, parseConfig, type ExtraShortcut, type KeyboardShortcutsConfig } from "./config";
 import { translations } from "./i18n";
 import { KeyboardController, type Alias } from "./keyboard";
-import { parseCombo, type KeyCombo, type Translate } from "./keys";
+import { combosEqual, parseCombo, type KeyCombo, type Translate } from "./keys";
 import { IS_ELECTRON, IS_MAC } from "./platform";
+import { CHANGED_EVENT, installRegistry, type ShortcutRegistry } from "./registry";
 import { OverrideStore } from "./store";
 import { Overlay, type Entry, type ModuleTranslate, type Section } from "./ui/Overlay";
 import css from "./ui/overlay.css?inline";
@@ -27,6 +28,8 @@ export class KeyboardShortcutsModule implements Module {
     private container?: HTMLElement;
     private root?: Root;
     private restoreFocus?: HTMLElement | null;
+    private registry?: ShortcutRegistry;
+    private registryVersion = 0;
 
     public constructor(private readonly api: Api) {}
 
@@ -59,11 +62,23 @@ export class KeyboardShortcutsModule implements Module {
             closeOverlay: () => this.close(),
         });
         this.controller.start();
+
+        // Shortcuts of other modules (registry.ts), listed with Element's own.
+        // Element's keys that act anywhere are reserved; composer and autocomplete keys only act while typing.
+        const global = this.catalog.filter((s) => s.category !== "composer" && s.category !== "autocomplete");
+        this.registry = installRegistry((combo) => global.some((s) => combosEqual(s.combo, combo, IS_MAC)));
+        window.addEventListener(CHANGED_EVENT, this.onRegistryChange);
     }
+
+    private onRegistryChange = (): void => {
+        this.registryVersion++;
+        if (this.root) this.root.render(<this.App />);
+    };
 
     /** Removes all listeners. Element never unloads modules; this exists for tests and hot reload. */
     public dispose(): void {
         this.close();
+        window.removeEventListener(CHANGED_EVENT, this.onRegistryChange);
         this.controller?.stop();
         this.store?.stop();
     }
@@ -150,7 +165,15 @@ export class KeyboardShortcutsModule implements Module {
             };
         });
 
-        const entries = [...builtIn, ...extras].filter((e) => !hiddenCategories.has(e.category));
+        const registered: Entry[] = (this.registry?.list() ?? []).map((x) => ({
+            id: `module:${x.module}:${x.id}`,
+            category: x.category && known.has(x.category) ? x.category : "custom",
+            label: this.localise(x.label),
+            combo: parseCombo(x.keys),
+            remappable: false,
+        }));
+
+        const entries = [...builtIn, ...extras, ...registered].filter((e) => !hiddenCategories.has(e.category));
         const sections = CATEGORIES.filter((c) => !hiddenCategories.has(c.id)).map((c) => ({
             id: c.id,
             label: this.translateKey(c.labelKey, c.fallback),
