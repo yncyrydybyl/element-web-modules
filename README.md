@@ -6,7 +6,6 @@ Runtime modules for [Element Web](https://github.com/element-hq/element-web) and
 | --- | --- | --- |
 | [keyboard-shortcuts](modules/keyboard-shortcuts) | Press <kbd>?</kbd> for a Gmail-style overview of all of Element's keyboard shortcuts, and add your own (synced via account data). | AGPL-3.0-only |
 | [room-checker](modules/room-checker) | Press <kbd>Alt</kbd>+<kbd>R</kbd> to check a space's rooms against policies kept in the space (name, topic, picture, encryption, who can join …), with quick fixes. | AGPL-3.0-only |
-| [space-room-map](modules/space-room-map) | Press <kbd>Ctrl</kbd>+<kbd>I</kbd> for a zoomable 2D map of your spaces and rooms, with your spaces listed beside it: point at one and the map flies there. | AGPL-3.0-only |
 | [people-map](modules/people-map) | Press <kbd>Alt</kbd>+<kbd>P</kbd> for a map of the people you share rooms with: grouped by where you know them from, the closest ones nearest you, with a card per person. | AGPL-3.0-only |
 | [remote-modules](modules/remote-modules) | Allowlisted users load their own modules (uploaded to the media repo or from a dev server URL) from Settings → Help & About, without a deploy. Needs `blob:` in Element's `script-src`. | AGPL-3.0-only |
 | [speed-start](modules/speed-start) | Draws your last room list the moment Element starts, instead of a spinner, and fades into the real one when it's ready. Click a room and it opens. A card says in plain words what Element is doing meanwhile (signing in, unlocking your keys, setting up 96 of 143 rooms …), with facts about your account that change each time. | AGPL-3.0-only |
@@ -23,7 +22,9 @@ Runtime modules for [Element Web](https://github.com/element-hq/element-web) and
 | [mobile-themes](modules/mobile-themes) | Makes Element Web usable on phones: one pane at a time with a back button and back gesture, phone-sized dialogs, 44 px touch targets, long-press menus and a keyboard-aware layout. Desktop is untouched. | AGPL-3.0-only |
 | [marcade](modules/marcade) | An **Apps** button in every room header that opens (or adds) the [Marcade Store](https://marcade.store) widget. | Apache-2.0 |
 
-Each module is a standalone package with its own README, build, tests and license. There is no shared workspace: `cd modules/<name>` and use that module's package manager (pnpm for keyboard-shortcuts, space-room-map, people-map, room-checker, remote-modules, speed-start, text-reactions, multi-tab, user-account-widgets, teamwork, activity, tag-mentions, profile-status, files-hub and teams-welcome, npm for marcade).
+space-room-map (the <kbd>Ctrl</kbd>+<kbd>I</kbd> map of spaces and rooms) has moved to its own repository, [element-web-workspaces](https://github.com/yncyrydybyl/element-web-workspaces), where it becomes the Workspaces module. Its history up to 0.4.2 is there too.
+
+Each module is a standalone package with its own README, build, tests and license. There is no shared workspace: `cd modules/<name>` and use that module's package manager (pnpm for keyboard-shortcuts, people-map, room-checker, remote-modules, speed-start, text-reactions, multi-tab, user-account-widgets, teamwork, activity, tag-mentions, profile-status, files-hub and teams-welcome, npm for marcade).
 
 ## Using a module
 

@@ -21,7 +21,6 @@ on:
         type: choice
         options:
           - keyboard-shortcuts
-          - space-room-map
           - people-map
           - room-checker
           - remote-modules
